@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SkillScope</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4"></script>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
+ .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin:1rem 0}
+ .kpi{background:#f4f6fa;padding:1rem;border-radius:10px}.kpi b{font-size:1.6rem;display:block}
+ table{border-collapse:collapse;width:100%;margin-bottom:1.5rem}
+ td,th{border-bottom:1px solid #ddd;padding:.45rem;text-align:left}
+</style></head><body>
+<h1>SkillScope <small>· Data job market, India</small></h1>
+<div class="kpis">
+ <div class="kpi"><b>{{ kpis.jobs }}</b>postings</div>
+ <div class="kpi"><b>{{ kpis.avg_lpa }} LPA</b>average salary</div>
+ <div class="kpi"><b>{{ kpis.fresher_jobs }}</b>fresher-friendly</div>
+ <div class="kpi"><b>{{ kpis.remote_jobs }}</b>remote</div>
+</div>
+<h2>Top skills (% of postings)</h2>
+<canvas id="c" height="110"></canvas>
+<h2>Skills with the biggest salary premium</h2>
+<table><tr><th>Skill</th><th>Avg LPA</th><th>Premium vs overall</th></tr>
+{% for p in premium %}<tr><td>{{ p.skill_name }}</td><td>{{ p.avg_lpa }}</td><td>+{{ p.premium_lpa }}</td></tr>{% endfor %}</table>
+<h2>Cities</h2>
+<table><tr><th>City</th><th>Postings</th><th>Avg LPA</th></tr>
+{% for c in cities %}<tr><td>{{ c.city }}</td><td>{{ c.jobs }}</td><td>{{ c.avg_lpa }}</td></tr>{% endfor %}</table>
+<p><a href="/admin/">Data admin</a></p>
+{{ labels|json_script:"labels" }}{{ values|json_script:"values" }}
+<script>
+new Chart(document.getElementById('c'),{type:'bar',data:{
+ labels:JSON.parse(document.getElementById('labels').textContent),
+ datasets:[{label:'% of postings',data:JSON.parse(document.getElementById('values').textContent)}]},
+ options:{plugins:{legend:{display:false}}}});
+</script></body></html>
